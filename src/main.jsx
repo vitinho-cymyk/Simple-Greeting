@@ -4,15 +4,15 @@ import { Download, Upload, Vote, Sparkles, Crown, Flame } from 'lucide-react';
 import './style.css';
 
 const initial = [
-  { name: 'MANU GAVASSI', short: 'MANU', color: '#e879a8', image: '' },
-  { name: 'FELIPE PRIOR', short: 'PRIOR', color: '#f5a623', image: '' },
-  { name: 'ANA PAULA RENAULT', short: 'ANA PAULA', color: '#8c9eff', image: '' }
+  { name: 'ANITTA', short: 'ANITTA', color: '#e879a8', image: '' },
+  { name: 'NEYMAR JR.', short: 'NEYMAR', color: '#f5a623', image: '' },
+  { name: 'TAYLOR SWIFT', short: 'TAYLOR', color: '#8c9eff', image: '' }
 ];
 
 function App() {
   const [people, setPeople] = useState(initial);
   const [headline, setHeadline] = useState('O PAREDÃO');
-  const [edition, setEdition] = useState('BBB 20 • O PAREDÃO HISTÓRICO');
+  const [edition, setEdition] = useState('FAMOSOS • EDIÇÃO ESPECIAL');
   const [votes, setVotes] = useState([0, 0, 0]);
   const inputs = useRef([]);
 
@@ -52,14 +52,14 @@ function App() {
       ctx.fillStyle = p.color; ctx.font = 'bold 25px Arial'; ctx.fillText('VOTE AGORA', x, 890);
     });
     ctx.fillStyle = '#f6c95d'; ctx.fillRect(110, 1010, 860, 5);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 31px Arial'; ctx.fillText('BBB • PAREDÃO TRIPLO', 540, 1090);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 31px Arial'; ctx.fillText('PAREDÃO • TRÊS FAMOSOS', 540, 1090);
     ctx.font = '22px Arial'; ctx.fillStyle = '#aaa'; ctx.fillText('ARTE DE FÃ • EDIÇÃO ESPECIAL', 540, 1160);
-    const a = document.createElement('a'); a.download = 'paredao-manu-prior-ana-paula.png'; a.href = canvas.toDataURL('image/png'); a.click();
+    const a = document.createElement('a'); a.download = 'paredao-tres-famosos.png'; a.href = canvas.toDataURL('image/png'); a.click();
   }
 
   return <main className="site">
-    <header className="nav"><a className="logo" href="#"><span className="logo-mark"><Flame size={19}/></span> PAREDÃO <b>BBB</b></a><span className="nav-note">EDIÇÃO ESPECIAL • BBB 20</span></header>
-    <section className="hero"><div className="eyebrow"><Sparkles size={15}/> UM PAREDÃO PARA A HISTÓRIA</div><h1>TRÊS NOMES.<br/><em>UMA DECISÃO.</em></h1><p>Manu Gavassi, Prior e Ana Paula Renault no mesmo pôster. Personalize as fotos e crie sua arte de fã.</p></section>
+    <header className="nav"><a className="logo" href="#"><span className="logo-mark"><Flame size={19}/></span > PAREDÃO <b>FAMOSOS</b></a><span className="nav-note">EDIÇÃO ESPECIAL • CELEBRIDADES</span></header>
+    <section className="hero"><div className="eyebrow"><Sparkles size={15}/> UM PAREDÃO PARA A HISTÓRIA</div><h1>TRÊS NOMES.<br/><em>UMA DECISÃO.</em></h1><p>Três celebridades aleatórias no mesmo pôster. Personalize os nomes e as fotos e crie sua arte.</p></section>
     <section className="content">
       <div className="controls">
         <div className="section-title"><span>01 / PERSONALIZE</span><h2>Monte seu pôster</h2></div>
@@ -86,7 +86,7 @@ function App() {
         <div className="preview-tip">Envie uma foto para cada participante e veja o pôster ganhar vida.</div>
       </div>
     </section>
-    <footer>PROJETO DE FÃ • SEM VÍNCULO OFICIAL COM O BIG BROTHER BRASIL</footer>
+    <footer>PROJETO DE FÃ • PÔSTER FICTÍCIO DE CELEBRIDADES</footer>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
