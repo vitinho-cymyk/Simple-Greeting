@@ -1,55 +1,92 @@
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Download, ImagePlus, Music2, CalendarDays, MapPin, Sparkles, Zap, Type, Palette } from 'lucide-react';
+import { Download, Upload, Vote, Sparkles, Crown, Flame } from 'lucide-react';
 import './style.css';
 
+const initial = [
+  { name: 'MANU GAVASSI', short: 'MANU', color: '#e879a8', image: '' },
+  { name: 'FELIPE PRIOR', short: 'PRIOR', color: '#f5a623', image: '' },
+  { name: 'ANA PAULA RENAULT', short: 'ANA PAULA', color: '#8c9eff', image: '' }
+];
+
 function App() {
-  const [title, setTitle] = useState('NOITE DE PAREDÃO');
-  const [subtitle, setSubtitle] = useState('A FESTA VAI TREMER!');
-  const [dj, setDj] = useState('DJ VITINHO');
-  const [date, setDate] = useState('SÁBADO • 22H');
-  const [place, setPlace] = useState('LOCAL DO EVENTO');
-  const [accent, setAccent] = useState('#ff3b30');
-  const [photo, setPhoto] = useState('');
-  const fileRef = useRef(null);
+  const [people, setPeople] = useState(initial);
+  const [headline, setHeadline] = useState('O PAREDÃO');
+  const [edition, setEdition] = useState('BBB 20 • O PAREDÃO HISTÓRICO');
+  const [votes, setVotes] = useState([0, 0, 0]);
+  const inputs = useRef([]);
 
-  const themes = [{label:'Fogo',color:'#ff3b30'},{label:'Elétrico',color:'#a855f7'},{label:'Dourado',color:'#f5b82e'},{label:'Neon',color:'#06d6d6'}];
-  function upload(e) { const file=e.target.files && e.target.files[0]; if(file) setPhoto(URL.createObjectURL(file)); }
-
+  function updatePerson(index, patch) {
+    setPeople(current => current.map((person, i) => i === index ? { ...person, ...patch } : person));
+  }
+  function upload(index, event) {
+    const file = event.target.files?.[0];
+    if (file) updatePerson(index, { image: URL.createObjectURL(file) });
+  }
   function download() {
-    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
-    canvas.width=1080; canvas.height=1350;
-    const bg=ctx.createLinearGradient(0,0,1080,1350); bg.addColorStop(0,'#09090b'); bg.addColorStop(1,'#241018');
-    ctx.fillStyle=bg; ctx.fillRect(0,0,1080,1350);
-    ctx.fillStyle=accent; ctx.globalAlpha=.18;
-    for(let i=0;i<12;i++){ctx.beginPath();ctx.arc((i*173)%1080,(i*251)%1350,120,0,Math.PI*2);ctx.fill();}
-    ctx.globalAlpha=1;
-    const draw=()=>{ctx.textAlign='center';ctx.shadowColor=accent;ctx.shadowBlur=35;ctx.fillStyle='#fff';ctx.font='900 46px Arial';ctx.fillText('★ EVENTO ESPECIAL ★',540,170);ctx.fillStyle=accent;ctx.font='900 112px Impact,Arial';wrap(ctx,title.toUpperCase(),540,420,930,115);ctx.shadowBlur=15;ctx.fillStyle='#fff';ctx.font='900 48px Arial';ctx.fillText(subtitle.toUpperCase(),540,720);ctx.fillStyle=accent;ctx.font='900 78px Impact,Arial';ctx.fillText(dj.toUpperCase(),540,930);ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.fillText(date.toUpperCase(),540,1080);ctx.font='bold 34px Arial';ctx.fillText(place.toUpperCase(),540,1160);ctx.shadowBlur=0;ctx.fillStyle=accent;ctx.fillRect(100,1220,880,8);ctx.fillStyle='#fff';ctx.font='bold 25px Arial';ctx.fillText('PREPARE-SE PARA UMA NOITE INESQUECÍVEL',540,1285);const a=document.createElement('a');a.download='arte-paredao.png';a.href=canvas.toDataURL('image/png');a.click();};
-    if(photo){const img=new Image();img.onload=()=>{ctx.save();ctx.globalAlpha=.5;ctx.drawImage(img,0,0,1080,1350);ctx.restore();draw();};img.src=photo;}else draw();
-    function wrap(c,text,x,y,max,line){let row='',yy=y;for(const word of text.split(' ')){const test=row+word+' ';if(c.measureText(test).width>max&&row){c.fillText(row.trim(),x,yy);row=word+' ';yy+=line;}else row=test;}c.fillText(row.trim(),x,yy);}
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+    bg.addColorStop(0, '#080911'); bg.addColorStop(.52, '#171326'); bg.addColorStop(1, '#080911');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.strokeStyle = '#ffffff20'; ctx.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(540, 520, 160 + i * 70, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f6c95d'; ctx.font = 'bold 30px Arial'; ctx.fillText(edition.toUpperCase(), 540, 100);
+    ctx.fillStyle = '#fff'; ctx.font = '900 112px Arial'; ctx.fillText(headline.toUpperCase(), 540, 235);
+    ctx.fillStyle = '#f6c95d'; ctx.font = 'bold 30px Arial'; ctx.fillText('QUEM VOCÊ QUER QUE FIQUE?', 540, 300);
+    const positions = [190, 540, 890];
+    people.forEach((p, i) => {
+      const x = positions[i], y = 620;
+      if (p.image) {
+        const img = new Image();
+        img.src = p.image;
+        try { ctx.save(); ctx.beginPath(); ctx.arc(x, y - 70, 145, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(img, x - 145, y - 215, 290, 290); ctx.restore(); } catch {}
+      } else {
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(x, y - 70, 145, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111'; ctx.font = '900 50px Arial'; ctx.fillText(p.short, x, y - 55);
+      }
+      ctx.strokeStyle = p.color; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x, y - 70, 151, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '900 38px Arial'; ctx.fillText(p.name, x, 835);
+      ctx.fillStyle = p.color; ctx.font = 'bold 25px Arial'; ctx.fillText('VOTE AGORA', x, 890);
+    });
+    ctx.fillStyle = '#f6c95d'; ctx.fillRect(110, 1010, 860, 5);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 31px Arial'; ctx.fillText('BBB • PAREDÃO TRIPLO', 540, 1090);
+    ctx.font = '22px Arial'; ctx.fillStyle = '#aaa'; ctx.fillText('ARTE DE FÃ • EDIÇÃO ESPECIAL', 540, 1160);
+    const a = document.createElement('a'); a.download = 'paredao-manu-prior-ana-paula.png'; a.href = canvas.toDataURL('image/png'); a.click();
   }
 
-  return <main className="app">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Zap size={19}/></span>PAREDÃO<span className="brand-light">STUDIO</span></a><span className="top-tag">CRIADOR DE ARTES</span></header>
-    <section className="intro"><div className="eyebrow"><Sparkles size={15}/> SUA FESTA, SUA IDENTIDADE</div><h1>Faça barulho.<br/><em>Crie sua arte.</em></h1><p>Monte um flyer de paredão com a sua cara e baixe pronto para compartilhar.</p></section>
-    <section className="workspace">
-      <div className="editor panel"><div className="panel-head"><div><span className="step">01 / PERSONALIZE</span><h2>Dados do evento</h2></div><span className="live-dot">AO VIVO</span></div>
-        <label className="field"><span><Type size={14}/> TÍTULO PRINCIPAL</span><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={34}/></label>
-        <label className="field"><span>CHAMADA</span><input value={subtitle} onChange={e=>setSubtitle(e.target.value)} maxLength={42}/></label>
-        <label className="field"><span><Music2 size={14}/> DJ / ATRAÇÃO</span><input value={dj} onChange={e=>setDj(e.target.value)} maxLength={26}/></label>
-        <div className="two-fields"><label className="field"><span><CalendarDays size={14}/> DATA</span><input value={date} onChange={e=>setDate(e.target.value)} maxLength={24}/></label><label className="field"><span><MapPin size={14}/> LOCAL</span><input value={place} onChange={e=>setPlace(e.target.value)} maxLength={24}/></label></div>
-        <div className="field"><span><Palette size={14}/> IDENTIDADE DE COR</span><div className="swatches">{themes.map(t=><button key={t.label} className={'swatch '+(accent===t.color?'selected':'')} style={{'--swatch':t.color}} onClick={()=>setAccent(t.color)} title={t.label} aria-label={t.label}/>)}</div></div>
-        <div className="field"><span>IMAGEM DE FUNDO (OPCIONAL)</span><button className="upload" onClick={()=>fileRef.current?.click()}><ImagePlus size={17}/>{photo?'Trocar imagem':'Adicionar sua imagem'}<small>JPG ou PNG</small></button><input ref={fileRef} type="file" accept="image/*" hidden onChange={upload}/></div>
-        <button className="download" onClick={download}><Download size={18}/> BAIXAR ARTE EM PNG</button><p className="hint">A arte é exportada em alta resolução (1080 × 1350 px).</p>
+  return <main className="site">
+    <header className="nav"><a className="logo" href="#"><span className="logo-mark"><Flame size={19}/></span> PAREDÃO <b>BBB</b></a><span className="nav-note">EDIÇÃO ESPECIAL • BBB 20</span></header>
+    <section className="hero"><div className="eyebrow"><Sparkles size={15}/> UM PAREDÃO PARA A HISTÓRIA</div><h1>TRÊS NOMES.<br/><em>UMA DECISÃO.</em></h1><p>Manu Gavassi, Prior e Ana Paula Renault no mesmo pôster. Personalize as fotos e crie sua arte de fã.</p></section>
+    <section className="content">
+      <div className="controls">
+        <div className="section-title"><span>01 / PERSONALIZE</span><h2>Monte seu pôster</h2></div>
+        <label className="field">TÍTULO DO PAREDÃO<input value={headline} onChange={e=>setHeadline(e.target.value)} maxLength={24}/></label>
+        <label className="field">EDIÇÃO / SUBTÍTULO<input value={edition} onChange={e=>setEdition(e.target.value)} maxLength={42}/></label>
+        <div className="section-title people-title"><span>02 / PARTICIPANTES</span><h2>Fotos e nomes</h2></div>
+        {people.map((person, i) => <div className="person-edit" key={person.short}>
+          <div className="person-dot" style={{background:person.color}}>{i+1}</div>
+          <div className="person-fields"><input aria-label={'Nome '+person.short} value={person.name} onChange={e=>updatePerson(i,{name:e.target.value.toUpperCase()})}/><button className="upload" onClick={()=>inputs.current[i]?.click()}><Upload size={15}/>{person.image?'Trocar foto':'Enviar foto'}</button><input ref={el=>inputs.current[i]=el} type="file" accept="image/*" hidden onChange={e=>upload(i,e)}/></div>
+        </div>)}
+        <button className="download" onClick={download}><Download size={18}/> BAIXAR PÔSTER EM PNG</button>
+        <p className="hint">Formato 1080 × 1350 px • As fotos são escolhidas por você.</p>
       </div>
-      <div className="preview-wrap"><div className="preview-heading"><div><span className="step">02 / PRÉVIA</span><h2>Sua arte</h2></div><span className="format">4:5 • INSTAGRAM</span></div>
-        <div className="poster" style={{'--accent':accent,backgroundImage:photo?'linear-gradient(180deg,rgba(5,5,8,.35),rgba(5,5,8,.88)),url("'+photo+'")':undefined}}>
-          <div className="poster-grain"/><div className="poster-top"><span>★ EVENTO ESPECIAL ★</span><span className="poster-line"/></div>
-          <div className="poster-main"><div className="poster-kicker">PREPARE O CORAÇÃO</div><h3>{title||'SEU EVENTO'}</h3><div className="poster-sub">{subtitle||'A FESTA VAI TREMER!'}</div></div>
-          <div className="poster-bottom"><div className="dj-label">ATRAÇÃO CONFIRMADA</div><div className="dj-name">{dj||'SEU DJ'}</div><div className="poster-info"><span><CalendarDays size={14}/>{date||'DATA'}</span><span><MapPin size={14}/>{place||'LOCAL'}</span></div><div className="poster-footer">SOM NO TALO • ENERGIA LÁ EM CIMA</div></div>
-        </div><div className="preview-note"><Sparkles size={15}/> A prévia atualiza enquanto você edita.</div>
+      <div className="preview-area"><div className="preview-label"><span>03 / PRÉVIA AO VIVO</span><span className="live">● AO VIVO</span></div>
+        <div className="poster">
+          <div className="poster-glow"/>
+          <div className="poster-head"><span>{edition || 'BBB • EDIÇÃO ESPECIAL'}</span><div className="star">✦</div><h2>{headline || 'O PAREDÃO'}</h2><p>QUEM VOCÊ QUER QUE FIQUE?</p></div>
+          <div className="contestants">{people.map((p,i)=><div className="contestant" key={p.short}>
+            <div className="portrait" style={{'--person-color':p.color}}>{p.image?<img src={p.image} alt={p.name}/>:<div className="placeholder"><span>{p.short}</span><small>ADICIONE A FOTO</small></div>}<span className="number">0{i+1}</span></div>
+            <h3>{p.name}</h3><div className="candidate-tag">NO PAREDÃO</div>
+          </div>)}</div>
+          <div className="poster-foot"><Crown size={17}/> BBB • PAREDÃO TRIPLO <span>✦</span></div>
+        </div>
+        <div className="preview-tip">Envie uma foto para cada participante e veja o pôster ganhar vida.</div>
       </div>
-    </section><footer>FEITO PRA QUEM GOSTA DE SOM ALTO. <span>© PAREDÃO STUDIO</span></footer>
+    </section>
+    <footer>PROJETO DE FÃ • SEM VÍNCULO OFICIAL COM O BIG BROTHER BRASIL</footer>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
